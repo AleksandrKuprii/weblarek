@@ -1,4 +1,4 @@
-import { IProduct } from "../../../types";
+import { IProduct } from "../../types";
 
 export class Cart {
   private items: IProduct[] = [];
@@ -13,7 +13,7 @@ export class Cart {
 
   removeItem(product: IProduct): void {
     this.items = this.items.filter((item) => {
-      if (item.id !== product.id){
+      if (item.id !== product.id) {
         return item;
       }
     });

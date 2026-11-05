@@ -1,11 +1,12 @@
 import "./scss/styles.scss";
-import { Cart } from "./components/base/Models/Cart";
-import { Products } from "./components/base/Models/Products";
-import { Buyer } from "./components/base/Models/Buyer";
+import { Cart } from "./components/Models/Cart";
+import { Products } from "./components/Models/Products";
+import { Buyer } from "./components/Models/Buyer";
 import { apiProducts } from "./utils/data";
 import { Api } from "./components/base/Api";
-import { WeblarekApi } from "./components/base/WeblarekApi";
+import { WeblarekApi } from "./components/WeblarekApi";
 import { API_URL } from "./utils/constants";
+import { IProductsResponse } from "./types";
 
 const productsModel = new Products();
 productsModel.setProducts(apiProducts.items);
@@ -82,7 +83,7 @@ buyerModel.setAddress("Ул. Новая д. 15/1");
 buyerModel.setEmail("exemple@gmail.com");
 buyerModel.setPayment("card");
 console.log("Валидация частично заполненной формы", buyerModel.validate());
-// console.log('Попытка получить данные', buyerModel.getData());
+console.log("Попытка получить данные", buyerModel.getData());
 buyerModel.setPhone("8989898989");
 console.log("Попытка получить данные", buyerModel.getData());
 console.log("Валидация заполненной формы", buyerModel.validate());
@@ -91,10 +92,13 @@ console.log("Валидация полностью не заполненной �
 
 const api = new Api(API_URL);
 const webApi = new WeblarekApi(api);
-const productsAPI = new Products();
-const response = await webApi.getProducts();
-productsAPI.setProducts(response.items);
-
-console.log("################################");
-
-console.log("Продукты с сервера", productsAPI.getProducts());
+const serverProducts = new Products();
+webApi
+  .getProducts()
+  .then((res: IProductsResponse) => {
+    serverProducts.setProducts(res.items);
+    console.log("Продукты с сервера", serverProducts.getProducts());
+  })
+  .catch((e) => {
+    console.error("Не удалось загрузить товары:", e);
+  });
