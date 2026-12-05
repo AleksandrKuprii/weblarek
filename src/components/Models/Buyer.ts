@@ -25,14 +25,12 @@ export class Buyer {
   }
 
   getData(): IBuyer {
-    {
       return {
         payment: this.payment,
         address: this.address,
         phone: this.phone,
         email: this.email,
       };
-    }
   }
 
   clear(): void {
