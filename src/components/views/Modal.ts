@@ -32,7 +32,7 @@ export class Modal extends Component<ModalData> {
   open() {
     this.events.emit('modal:open');
     this.container.classList.add('modal_active');
-    
+
   }
 
   close() {

@@ -1,7 +1,10 @@
 import { IProduct } from "../../types";
+import { IEvents } from "../base/Events";
 
 export class Cart {
   private items: IProduct[] = [];
+
+  constructor(protected events: IEvents) { }
 
   getItems(): IProduct[] {
     return [...this.items];
@@ -9,6 +12,7 @@ export class Cart {
 
   addItem(product: IProduct): void {
     this.items.push(product);
+    this.events.emit('cart:changed');
   }
 
   removeItem(product: IProduct): void {
@@ -17,10 +21,12 @@ export class Cart {
         return item;
       }
     });
+    this.events.emit('cart:changed');
   }
 
   clear(): void {
     this.items = [];
+    this.events.emit('cart:changed');
   }
 
   getTotalPrice(): number {

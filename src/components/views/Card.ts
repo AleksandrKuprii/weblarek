@@ -4,19 +4,25 @@ import { categoryMap } from "../../utils/constants";
 import { IEvents } from "../base/Events";
 
 export type CardData = {
+  id: string;
   title: string;
   price: number | null;
 }
 
- class Card<T extends CardData> extends Component<T> {
+class Card<T extends CardData> extends Component<T> {
   protected titleElement: HTMLElement;
   protected priceElement: HTMLElement;
+  protected cardId: string;
 
   constructor(container: HTMLElement) {
     super(container);
 
     this.titleElement = ensureElement<HTMLElement>('.card__title', this.container);
     this.priceElement = ensureElement<HTMLElement>('.card__price', this.container);
+  }
+
+  set id(value: string) {
+    this.cardId = value;
   }
 
   set title(value: string) {
@@ -44,8 +50,9 @@ export class CardCatalog extends Card<CardCatalogData> {
     this.imageElement = ensureElement<HTMLImageElement>('.card__image', this.container);
 
     this.container.addEventListener('click', () => {
-      this.events.emit('card:select');
+      this.events.emit('card:select', { id: this.cardId });
     });
+
   }
 
   set category(value: string) {
@@ -124,7 +131,7 @@ export class CardBasket extends Card<CardBasketData> {
     this.deleteButtonElement = ensureElement<HTMLButtonElement>('.basket__item-delete', this.container);
 
     this.deleteButtonElement.addEventListener('click', () => {
-      this.events.emit('basket:delete');
+      this.events.emit('basket:delete', { id: this.cardId });
     });
   }
 
