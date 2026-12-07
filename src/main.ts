@@ -40,30 +40,25 @@ const basket = new Basket(cloneTemplate<HTMLElement>(basketTemplate), events);
 const orderForm = new OrderForm(cloneTemplate<HTMLFormElement>(orderTemplate), events);
 const contactsForm = new ContactsForm(cloneTemplate<HTMLFormElement>(contactsTemplate), events);
 const success = new Success(cloneTemplate<HTMLElement>(successTemplate), events);
+const cardPreview = new CardPreview(cloneTemplate<HTMLElement>(cardPreviewTemplate), events);
 
 //ЗАПОЛНЕНИЕ КАТАЛОГА
 events.on('products:changed', () => {
   const items = serverProducts.getProducts().map((item) => {
-    const card = new CardCatalog(cloneTemplate<HTMLElement>(cardCatalogTemplate), events);
+    const card = new CardCatalog(cloneTemplate<HTMLElement>(cardCatalogTemplate), {
+      onClick: () => serverProducts.setSelectedProduct(item),
+    });
     return card.render({
-      id: item.id,
       title: item.title,
       price: item.price,
       category: item.category,
-      image: `${CDN_URL}${item.image}`,
+      image: item.image,
     });
   });
 
   gallery.render({ catalog: items });
 });
 
-// СОХРАНЯЕМ ВЫБРАННЫЙ ТОВАР
-events.on('card:select', (data: { id: string }) => {
-  const product = serverProducts.getProductById(data.id);
-  if (product) {
-    serverProducts.setSelectedProduct(product);
-  }
-});
 
 // ОТКРЫТИЕ МОДАЛКИ С ПОДРОБНОЙ КАРТОЧКОЙ ТОВАРА 
 events.on('product:selected', () => {
@@ -71,15 +66,13 @@ events.on('product:selected', () => {
   if (!product) return;
   const inCart = cartModel.hasProduct(product.id);
   const isPriceless = product.price === null;
-  const cardPreview = new CardPreview(cloneTemplate<HTMLElement>(cardPreviewTemplate), events);
   modal.open();
   modal.render({
     content: cardPreview.render({
-      id: product.id,
       title: product.title,
       price: product.price,
       category: product.category,
-      image: `${CDN_URL}${product.image}`,
+      image: product.image,
       description: product.description,
       buttonText: isPriceless ? 'Недоступно' : inCart ? 'Удалить из корзины' : 'В корзину',
       buttonDisabled: isPriceless,
@@ -106,9 +99,10 @@ events.on('cart:changed', () => {
   header.render({ counter: cartModel.getCount() });
 
   const basketItems = cartModel.getItems().map((item, index) => {
-    const card = new CardBasket(cloneTemplate<HTMLElement>(cardBasketTemplate), events);
+    const card = new CardBasket(cloneTemplate<HTMLElement>(cardBasketTemplate), {
+      onClick: () => cartModel.removeItem(item),
+    });
     return card.render({
-      id: item.id,
       title: item.title,
       price: item.price,
       index: index + 1,
@@ -129,13 +123,6 @@ events.on('basket:open', () => {
   modal.open();
 });
 
-// УДАЛЕНИЕ ТОВАРА ИЗ КОРЗИНЫ
-events.on('basket:delete', (data: { id: string }) => {
-  const product = serverProducts.getProductById(data.id);
-  if (product) {
-    cartModel.removeItem(product);
-  }
-});
 
 // ФОРМА ПЕРВАЯ
 events.on('order:open', () => {
@@ -239,6 +226,9 @@ events.on('success:close', () => {
 webApi
   .getProducts()
   .then((res: IProductsResponse) => {
+    res.items.forEach(item => {
+      item.image = `${CDN_URL}${item.image}`;
+    });
     serverProducts.setProducts(res.items);
   })
   .catch((e) => {

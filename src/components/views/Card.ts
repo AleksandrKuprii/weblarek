@@ -3,8 +3,11 @@ import { ensureElement } from "../../utils/utils";
 import { categoryMap } from "../../utils/constants";
 import { IEvents } from "../base/Events";
 
+export type CardActions = {
+  onClick: (event: MouseEvent) => void;
+}
+
 export type CardData = {
-  id: string;
   title: string;
   price: number | null;
 }
@@ -12,17 +15,12 @@ export type CardData = {
 class Card<T extends CardData> extends Component<T> {
   protected titleElement: HTMLElement;
   protected priceElement: HTMLElement;
-  protected cardId: string;
 
   constructor(container: HTMLElement) {
     super(container);
 
     this.titleElement = ensureElement<HTMLElement>('.card__title', this.container);
     this.priceElement = ensureElement<HTMLElement>('.card__price', this.container);
-  }
-
-  set id(value: string) {
-    this.cardId = value;
   }
 
   set title(value: string) {
@@ -43,16 +41,15 @@ export class CardCatalog extends Card<CardCatalogData> {
   protected categoryElement: HTMLElement;
   protected imageElement: HTMLImageElement;
 
-  constructor(container: HTMLElement, protected events: IEvents) {
+  constructor(container: HTMLElement, actions?: CardActions) {
     super(container);
 
     this.categoryElement = ensureElement<HTMLElement>('.card__category', this.container);
     this.imageElement = ensureElement<HTMLImageElement>('.card__image', this.container);
 
-    this.container.addEventListener('click', () => {
-      this.events.emit('card:select', { id: this.cardId });
-    });
-
+    if (actions?.onClick) {
+      this.container.addEventListener('click', actions.onClick);
+    }
   }
 
   set category(value: string) {
@@ -124,20 +121,18 @@ export class CardBasket extends Card<CardBasketData> {
   protected indexElement: HTMLElement;
   protected deleteButtonElement: HTMLButtonElement;
 
-  constructor(container: HTMLElement, protected events: IEvents) {
+  constructor(container: HTMLElement, actions?: CardActions) {
     super(container);
 
     this.indexElement = ensureElement<HTMLElement>('.basket__item-index', this.container);
     this.deleteButtonElement = ensureElement<HTMLButtonElement>('.basket__item-delete', this.container);
 
-    this.deleteButtonElement.addEventListener('click', () => {
-      this.events.emit('basket:delete', { id: this.cardId });
-    });
+    if (actions?.onClick) {
+      this.deleteButtonElement.addEventListener('click', actions.onClick);
+    }
   }
 
   set index(value: number) {
     this.indexElement.textContent = value.toString();
   }
 }
-
-

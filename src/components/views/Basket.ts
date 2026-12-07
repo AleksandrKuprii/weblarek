@@ -1,5 +1,5 @@
 import { Component } from "../base/Component";
-import { ensureElement, createElement } from "../../utils/utils";
+import { ensureElement } from "../../utils/utils";
 import { IEvents } from "../base/Events";
 
 type BasketData = {
@@ -31,10 +31,7 @@ export class Basket extends Component<BasketData> {
       this.listElement.replaceChildren(...items);
       this.buttonElement.disabled = false;
     } else {
-      this.listElement.replaceChildren(createElement<HTMLParagraphElement>('p', {
-          textContent: 'Корзина пуста'
-        })
-      );
+      this.listElement.replaceChildren();
       this.buttonElement.disabled = true;
     }
   }
